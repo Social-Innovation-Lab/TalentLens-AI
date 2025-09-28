@@ -16,7 +16,7 @@ import {
   type InsertCandidateScore
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, and, sql, lt } from "drizzle-orm";
+import { eq, desc, asc, and, sql, lt, inArray } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -130,7 +130,7 @@ export class DatabaseStorage implements IStorage {
     return await db
       .select()
       .from(candidates)
-      .where(sql`${candidates.id} = ANY(${ids})`);
+      .where(inArray(candidates.id, ids));
   }
 
   async deleteCandidate(id: string): Promise<void> {

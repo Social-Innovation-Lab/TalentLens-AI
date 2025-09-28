@@ -1,0 +1,38 @@
+Senior React Developer
+TechCorp Inc.
+
+POSITION OVERVIEW
+We are seeking a talented Senior React Developer to join our growing engineering team. This role involves leading frontend development initiatives and building scalable web applications.
+
+REQUIRED SKILLS
+• 5+ years of experience in frontend development
+• Expert knowledge of React and TypeScript
+• Strong experience with Node.js and REST APIs
+• Proficiency in JavaScript ES6+
+• Experience with modern build tools (Webpack, Vite)
+• Knowledge of Git and version control
+• Agile/Scrum experience
+
+NICE TO HAVE
+• Experience with AWS or cloud platforms
+• Knowledge of Docker and containerization
+• Backend development experience
+• Leadership or mentoring experience
+• Open source contributions
+
+RESPONSIBILITIES
+• Lead development of user-facing web applications
+• Collaborate with design team to implement UI/UX requirements
+• Mentor junior developers and conduct code reviews
+• Participate in architectural decisions
+• Optimize application performance and scalability
+• Work with cross-functional teams in an Agile environment
+
+REQUIREMENTS
+• Bachelor's degree in Computer Science or related field
+• 5+ years professional software development experience
+• Strong problem-solving and communication skills
+• Experience working in fast-paced startup environment
+
+LOCATION: Remote (US timezone)
+SALARY: $120,000 - $150,000

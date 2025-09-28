@@ -200,12 +200,12 @@ export default function AnalysisControls({ onAnalysisComplete }: AnalysisControl
                 data-testid="input-min-experience"
               />
               <Select
-                value={config.filters.location || ''}
+                value={config.filters.location || 'any'}
                 onValueChange={(value) => setConfig(prev => ({
                   ...prev,
                   filters: {
                     ...prev.filters,
-                    location: value || undefined
+                    location: value === 'any' ? undefined : value
                   }
                 }))}
                 data-testid="select-location-filter"
@@ -214,7 +214,7 @@ export default function AnalysisControls({ onAnalysisComplete }: AnalysisControl
                   <SelectValue placeholder="Any location" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="">Any location</SelectItem>
+                  <SelectItem value="any">Any location</SelectItem>
                   <SelectItem value="remote">Remote only</SelectItem>
                   <SelectItem value="onsite">On-site only</SelectItem>
                   <SelectItem value="hybrid">Hybrid</SelectItem>

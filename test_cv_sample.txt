@@ -1,0 +1,30 @@
+John Smith
+Software Engineer
+john.smith@email.com
++1-555-0123
+
+EXPERIENCE
+Senior Software Developer
+TechCorp Inc. | 2020 - Present
+• Led development of React-based web applications
+• Managed team of 5 developers
+• Implemented CI/CD pipelines with Docker and Kubernetes
+• Increased application performance by 40%
+
+Software Developer  
+StartupXYZ | 2018 - 2020
+• Developed REST APIs using Node.js and Express
+• Built responsive frontends with React and TypeScript
+• Collaborated with cross-functional teams
+• Mentored junior developers
+
+EDUCATION
+Bachelor of Science in Computer Science
+University of Technology | 2014 - 2018
+
+SKILLS
+JavaScript, TypeScript, React, Node.js, Python, Docker, Kubernetes, AWS, PostgreSQL, MongoDB, Git, Agile, Scrum
+
+CERTIFICATIONS
+AWS Certified Solutions Architect
+Google Cloud Professional Developer
