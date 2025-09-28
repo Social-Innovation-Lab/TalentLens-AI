@@ -8,8 +8,10 @@ import {
   Users, 
   User 
 } from 'lucide-react';
+import { Link, useLocation } from 'wouter';
 
 export default function Sidebar() {
+  const [location] = useLocation();
   return (
     <div className="w-64 bg-card border-r border-border flex flex-col">
       <div className="p-6 border-b border-border">
@@ -22,54 +24,78 @@ export default function Sidebar() {
       </div>
       
       <nav className="flex-1 p-4 space-y-2">
-        <a 
-          href="#" 
-          className="flex items-center space-x-3 px-3 py-2 bg-primary text-primary-foreground rounded-md"
+        <Link 
+          href="/" 
+          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
+            location === '/' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="link-dashboard"
         >
           <Home className="text-sm" />
           <span className="font-medium">Dashboard</span>
-        </a>
-        <a 
-          href="#" 
-          className="flex items-center space-x-3 px-3 py-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
+        </Link>
+        <Link 
+          href="/upload-files" 
+          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
+            location === '/upload-files' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="link-upload"
         >
           <Upload className="text-sm" />
           <span>Upload Files</span>
-        </a>
-        <a 
-          href="#" 
-          className="flex items-center space-x-3 px-3 py-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
+        </Link>
+        <Link 
+          href="/candidates" 
+          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
+            location === '/candidates' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="link-candidates"
         >
           <Users className="text-sm" />
           <span>Candidates</span>
-        </a>
-        <a 
-          href="#" 
-          className="flex items-center space-x-3 px-3 py-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
+        </Link>
+        <Link 
+          href="/job-descriptions" 
+          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
+            location === '/job-descriptions' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="link-job-descriptions"
         >
           <Briefcase className="text-sm" />
           <span>Job Descriptions</span>
-        </a>
-        <a 
-          href="#" 
-          className="flex items-center space-x-3 px-3 py-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
+        </Link>
+        <Link 
+          href="/analytics" 
+          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
+            location === '/analytics' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="link-analytics"
         >
           <BarChart3 className="text-sm" />
           <span>Analytics</span>
-        </a>
-        <a 
-          href="#" 
-          className="flex items-center space-x-3 px-3 py-2 text-muted-foreground hover:bg-accent hover:text-accent-foreground rounded-md transition-colors"
+        </Link>
+        <Link 
+          href="/exports" 
+          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
+            location === '/exports' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
           data-testid="link-exports"
         >
           <Download className="text-sm" />
           <span>Exports</span>
-        </a>
+        </Link>
       </nav>
       
       <div className="p-4 border-t border-border">
