@@ -21,25 +21,34 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
     staleTime: 0, // Always consider data stale for real-time updates
     refetchInterval: (data) => {
       // Enhanced logging for debugging
-      const analysisStatus = (data && 'analysis' in data) ? (data.analysis as any)?.status : null;
-      const hasResults = (data && 'results' in data) ? !!data.results : false;
-      console.log('Polling analysis:', analysisId, 'Status:', analysisStatus, 'Results:', hasResults);
-      console.log('Full analysis data structure:', JSON.stringify(data, null, 2));
+      console.log('=== POLLING DEBUG ===');
+      console.log('Analysis ID:', analysisId);
+      console.log('Raw data received:', data);
+      console.log('Data type:', typeof data);
+      console.log('Has results property:', data && 'results' in data);
+      console.log('Results value:', data && 'results' in data ? (data as any).results : 'NO RESULTS PROP');
+      console.log('Analysis status:', data && 'analysis' in data ? (data as any).analysis?.status : 'NO ANALYSIS');
+      console.log('Status from root:', data && 'status' in data ? (data as any).status : 'NO ROOT STATUS');
       
-      if (analysisStatus === 'completed') {
-        console.log('Analysis completed, stopping polling');
-        if (!hasResults) {
-          console.warn('Analysis completed but no results found - invalidating cache and refetching');
-          // Aggressively invalidate cache and refetch
-          queryClient.invalidateQueries({ queryKey: ['/api/analyse', analysisId] });
-          setTimeout(() => {
-            queryClient.refetchQueries({ queryKey: ['/api/analyse', analysisId] });
-          }, 500);
-        }
-        return false; // Stop polling when completed
+      // Check if we have completed analysis with results
+      const hasResults = data && typeof data === 'object' && 'results' in data && Array.isArray((data as any).results) && (data as any).results.length > 0;
+      const analysisStatus = data && 'analysis' in data ? (data as any).analysis?.status : (data && 'status' in data ? (data as any).status : null);
+      
+      console.log('Computed hasResults:', hasResults);
+      console.log('Computed analysisStatus:', analysisStatus);
+      
+      if (hasResults || analysisStatus === 'completed') {
+        console.log('Analysis completed with results, stopping polling');
+        return false; // Stop polling when we have results
       }
       
-      return analysisStatus === 'processing' ? 2000 : false;
+      if (analysisStatus === 'failed') {
+        console.log('Analysis failed, stopping polling');
+        return false;
+      }
+      
+      console.log('Continuing to poll...');
+      return analysisStatus === 'processing' ? 2000 : 3000; // Poll every 2s for processing, 3s for others
     },
     refetchOnMount: true,
     refetchOnWindowFocus: true,
@@ -62,11 +71,21 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
     );
   }
 
-  const hasResults = analysisData && typeof analysisData === 'object' && 'results' in analysisData && analysisData.results;
+  // Improved results detection
+  const hasResults = analysisData && typeof analysisData === 'object' && 'results' in analysisData && Array.isArray((analysisData as any).results) && (analysisData as any).results.length > 0;
+  const analysisStatus = (analysisData && typeof analysisData === 'object' && 'analysis' in analysisData) ? (analysisData as any).analysis?.status : ((analysisData && typeof analysisData === 'object' && 'status' in analysisData) ? (analysisData as any).status : null);
+  
+  console.log('=== RENDER DEBUG ===');
+  console.log('Analysis ID:', analysisId);
+  console.log('Analysis Data:', analysisData);
+  console.log('Has Results:', hasResults);
+  console.log('Analysis Status:', analysisStatus);
+  console.log('Is Loading:', isLoading);
+  console.log('Error:', error);
+  
   if (!hasResults) {
     // Enhanced debugging for the issue
-    console.log('No results found. Analysis data:', JSON.stringify(analysisData, null, 2));
-    console.log('Error:', error);
+    console.log('No results detected. Full analysis data:', JSON.stringify(analysisData, null, 2));
     
     return (
       <Card>
@@ -76,9 +95,21 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
         <CardContent>
           <div className="text-center py-8">
             <p className="text-muted-foreground">
-              No analysis results available. 
-              {analysisData ? ` Status: ${(analysisData && typeof analysisData === 'object' && 'analysis' in analysisData) ? (analysisData.analysis as any)?.status || 'unknown' : 'unknown'}` : ' No data received.'}
+              {analysisStatus === 'processing' ? 'Analysis is running. Please wait for results...' : analysisStatus === 'failed' ? 'Analysis failed. Please try again.' : 'No analysis results available.'}
+              {analysisData && ` Status: ${String(analysisStatus || 'unknown')}`}
             </p>
+            
+            {/* Debug info in development */}
+            {process.env.NODE_ENV === 'development' && (
+              <div className="mt-4 p-2 bg-muted rounded text-xs">
+                <p><strong>Debug:</strong></p>
+                <p>Analysis ID: {analysisId}</p>
+                <p>Has Data: {!!analysisData ? 'Yes' : 'No'}</p>
+                <p>Has Results: {hasResults ? 'Yes' : 'No'}</p>
+                <p>Status: {String(analysisStatus || 'Unknown')}</p>
+                <p>Results Count: {(analysisData && typeof analysisData === 'object' && 'results' in analysisData) ? (analysisData as any).results?.length || 0 : 0}</p>
+              </div>
+            )}
             {error && (
               <p className="text-red-500 text-sm mt-2">
                 Error: {error.message}
