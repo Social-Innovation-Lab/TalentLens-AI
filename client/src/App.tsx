@@ -10,6 +10,7 @@ import Candidates from "@/pages/candidates";
 import JobDescriptions from "@/pages/job-descriptions";
 import Analytics from "@/pages/analytics";
 import Exports from "@/pages/exports";
+import NewAnalysis from "@/pages/new-analysis";
 // Authentication integration - blueprint:javascript_auth_all_persistance
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
@@ -24,6 +25,7 @@ function Router() {
       <ProtectedRoute path="/job-descriptions" component={JobDescriptions} />
       <ProtectedRoute path="/analytics" component={Analytics} />
       <ProtectedRoute path="/exports" component={Exports} />
+      <ProtectedRoute path="/new-analysis" component={NewAnalysis} />
       <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>

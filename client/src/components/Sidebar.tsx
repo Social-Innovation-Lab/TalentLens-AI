@@ -6,12 +6,21 @@ import {
   Search, 
   Upload, 
   Users, 
-  User 
+  User,
+  Plus,
+  LogOut
 } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
+import { useAuth } from '@/hooks/use-auth';
+import { Button } from '@/components/ui/button';
 
 export default function Sidebar() {
   const [location] = useLocation();
+  const { user, logoutMutation } = useAuth();
+  
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
   return (
     <div className="w-64 bg-card border-r border-border flex flex-col">
       <div className="p-6 border-b border-border">
@@ -96,17 +105,47 @@ export default function Sidebar() {
           <Download className="text-sm" />
           <span>Exports</span>
         </Link>
+        <Link 
+          href="/new-analysis" 
+          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
+            location === '/new-analysis' 
+              ? 'bg-primary text-primary-foreground' 
+              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+          }`}
+          data-testid="link-new-analysis"
+        >
+          <Plus className="text-sm" />
+          <span>New Analysis</span>
+        </Link>
       </nav>
       
       <div className="p-4 border-t border-border">
-        <div className="flex items-center space-x-3 px-3 py-2">
-          <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-            <User className="text-muted-foreground text-sm" />
+        <div className="flex items-center justify-between px-3 py-2">
+          <div className="flex items-center space-x-3">
+            <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
+              <User className="text-muted-foreground text-sm" />
+            </div>
+            <div className="flex-1">
+              <p className="text-sm font-medium text-foreground" data-testid="text-username">
+                {user?.username || 'Guest'}
+              </p>
+              <p className="text-xs text-muted-foreground capitalize">
+                {user?.role || 'Not logged in'}
+              </p>
+            </div>
           </div>
-          <div className="flex-1">
-            <p className="text-sm font-medium text-foreground" data-testid="text-username">Sarah Chen</p>
-            <p className="text-xs text-muted-foreground">HR Manager</p>
-          </div>
+          {user && (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={handleLogout}
+              disabled={logoutMutation.isPending}
+              className="h-8 w-8 p-0"
+              data-testid="button-logout"
+            >
+              <LogOut className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       </div>
     </div>
