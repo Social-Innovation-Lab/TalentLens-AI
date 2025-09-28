@@ -21,12 +21,14 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
     staleTime: 0, // Always consider data stale for real-time updates
     refetchInterval: (data) => {
       // Enhanced logging for debugging
-      console.log('Polling analysis:', analysisId, 'Status:', data?.analysis?.status, 'Results:', !!data?.results);
+      const analysisStatus = (data && 'analysis' in data) ? (data.analysis as any)?.status : null;
+      const hasResults = (data && 'results' in data) ? !!data.results : false;
+      console.log('Polling analysis:', analysisId, 'Status:', analysisStatus, 'Results:', hasResults);
       console.log('Full analysis data structure:', JSON.stringify(data, null, 2));
       
-      if (data?.analysis?.status === 'completed') {
+      if (analysisStatus === 'completed') {
         console.log('Analysis completed, stopping polling');
-        if (!data?.results) {
+        if (!hasResults) {
           console.warn('Analysis completed but no results found - invalidating cache and refetching');
           // Aggressively invalidate cache and refetch
           queryClient.invalidateQueries({ queryKey: ['/api/analyse', analysisId] });
@@ -37,7 +39,7 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
         return false; // Stop polling when completed
       }
       
-      return data?.analysis?.status === 'processing' ? 2000 : false;
+      return analysisStatus === 'processing' ? 2000 : false;
     },
     refetchOnMount: true,
     refetchOnWindowFocus: true,
@@ -60,7 +62,8 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
     );
   }
 
-  if (!analysisData?.results) {
+  const hasResults = analysisData && 'results' in analysisData && analysisData.results;
+  if (!hasResults) {
     // Enhanced debugging for the issue
     console.log('No results found. Analysis data:', JSON.stringify(analysisData, null, 2));
     console.log('Error:', error);
@@ -74,7 +77,7 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
           <div className="text-center py-8">
             <p className="text-muted-foreground">
               No analysis results available. 
-              {analysisData ? ` Status: ${analysisData.analysis?.status || 'unknown'}` : ' No data received.'}
+              {analysisData ? ` Status: ${(analysisData && 'analysis' in analysisData) ? (analysisData.analysis as any)?.status || 'unknown' : 'unknown'}` : ' No data received.'}
             </p>
             {error && (
               <p className="text-red-500 text-sm mt-2">

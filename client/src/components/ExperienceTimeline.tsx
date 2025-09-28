@@ -1,38 +1,11 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useQuery } from '@tanstack/react-query';
+import type { Candidate } from '@shared/schema';
 
 interface ExperienceTimelineProps {
-  candidateId: string;
+  candidate: Candidate;
 }
 
-export default function ExperienceTimeline({ candidateId }: ExperienceTimelineProps) {
-  const { data: candidate } = useQuery({
-    queryKey: ['/api/candidates', candidateId],
-  });
-
-  if (!candidate) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Experience Timeline</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="animate-pulse space-y-4">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="flex items-start space-x-3">
-                <div className="w-2 h-2 bg-muted rounded-full mt-2"></div>
-                <div className="flex-1">
-                  <div className="h-4 bg-muted rounded w-3/4 mb-1"></div>
-                  <div className="h-3 bg-muted rounded w-1/2 mb-2"></div>
-                  <div className="h-3 bg-muted rounded w-full"></div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
+export default function ExperienceTimeline({ candidate }: ExperienceTimelineProps) {
 
   const experience = (candidate.experience as any[]) || [];
   

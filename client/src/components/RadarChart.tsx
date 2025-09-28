@@ -1,37 +1,20 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { useQuery } from '@tanstack/react-query';
+import type { Candidate, CandidateScore } from '@shared/schema';
 
 interface RadarChartProps {
-  candidateId: string;
+  candidate: Candidate;
+  scores?: CandidateScore;
 }
 
-export default function RadarChart({ candidateId }: RadarChartProps) {
-  const { data: candidate } = useQuery({
-    queryKey: ['/api/candidates', candidateId],
-  });
+export default function RadarChart({ candidate, scores }: RadarChartProps) {
 
-  if (!candidate) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Candidate Profile</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="animate-pulse">
-            <div className="w-full h-64 bg-muted rounded-lg"></div>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Mock radar chart data - in production, this would be calculated from actual scores
+  // Use real data from scores if available, otherwise show candidate profile
   const radarData = {
-    skills: 90,
-    experience: 85,
-    leadership: 70,
-    culture: 75,
-    communication: 80,
+    skills: scores ? Math.round(scores.skillsScore) : 75,
+    experience: scores ? Math.round(scores.experienceScore) : 70,
+    leadership: scores ? Math.round(scores.leadershipScore || 0) : 60,
+    semantic: scores ? Math.round(scores.semanticScore) : 65,
+    overall: scores ? Math.round(scores.overallScore) : 68,
   };
 
   return (
@@ -76,11 +59,11 @@ export default function RadarChart({ candidateId }: RadarChartProps) {
               {/* Data Polygon */}
               <polygon
                 points={`
-                  100,${20 + (80 - radarData.skills) * 0.8}
+                  100,${20 + (100 - radarData.skills) * 0.8}
                   ${100 + (radarData.experience - 50) * 1.24},${55 + (radarData.experience - 50) * 0.2}
-                  ${100 + (radarData.leadership - 50) * 0.9},${130 - (radarData.leadership - 50) * 0.4}
-                  ${100 - (radarData.culture - 50) * 0.9},${130 - (radarData.culture - 50) * 0.4}
-                  ${100 - (radarData.communication - 50) * 1.24},${55 + (radarData.communication - 50) * 0.2}
+                  ${100 + (radarData.semantic - 50) * 0.9},${130 - (radarData.semantic - 50) * 0.4}
+                  ${100 - (radarData.leadership - 50) * 0.9},${130 - (radarData.leadership - 50) * 0.4}
+                  ${100 - (radarData.overall - 50) * 1.24},${55 + (radarData.overall - 50) * 0.2}
                 `}
                 fill="hsl(var(--chart-1))"
                 fillOpacity="0.3"
@@ -89,28 +72,28 @@ export default function RadarChart({ candidateId }: RadarChartProps) {
               />
 
               {/* Data Points */}
-              <circle cx="100" cy={20 + (80 - radarData.skills) * 0.8} r="3" fill="hsl(var(--chart-1))" />
+              <circle cx="100" cy={20 + (100 - radarData.skills) * 0.8} r="3" fill="hsl(var(--chart-1))" />
               <circle cx={100 + (radarData.experience - 50) * 1.24} cy={55 + (radarData.experience - 50) * 0.2} r="3" fill="hsl(var(--chart-1))" />
-              <circle cx={100 + (radarData.leadership - 50) * 0.9} cy={130 - (radarData.leadership - 50) * 0.4} r="3" fill="hsl(var(--chart-1))" />
-              <circle cx={100 - (radarData.culture - 50) * 0.9} cy={130 - (radarData.culture - 50) * 0.4} r="3" fill="hsl(var(--chart-1))" />
-              <circle cx={100 - (radarData.communication - 50) * 1.24} cy={55 + (radarData.communication - 50) * 0.2} r="3" fill="hsl(var(--chart-1))" />
+              <circle cx={100 + (radarData.semantic - 50) * 0.9} cy={130 - (radarData.semantic - 50) * 0.4} r="3" fill="hsl(var(--chart-1))" />
+              <circle cx={100 - (radarData.leadership - 50) * 0.9} cy={130 - (radarData.leadership - 50) * 0.4} r="3" fill="hsl(var(--chart-1))" />
+              <circle cx={100 - (radarData.overall - 50) * 1.24} cy={55 + (radarData.overall - 50) * 0.2} r="3" fill="hsl(var(--chart-1))" />
             </svg>
 
             {/* Labels */}
             <div className="absolute top-2 left-1/2 transform -translate-x-1/2 text-xs font-medium text-foreground">
-              Skills
+              Skills ({radarData.skills})
             </div>
             <div className="absolute top-12 right-8 text-xs font-medium text-foreground">
-              Experience
+              Experience ({radarData.experience})
             </div>
             <div className="absolute bottom-8 right-12 text-xs font-medium text-foreground">
-              Leadership
+              Semantic ({radarData.semantic})
             </div>
             <div className="absolute bottom-8 left-12 text-xs font-medium text-foreground">
-              Culture
+              Leadership ({radarData.leadership})
             </div>
             <div className="absolute top-12 left-8 text-xs font-medium text-foreground">
-              Communication
+              Overall ({radarData.overall})
             </div>
           </div>
         </div>
@@ -119,7 +102,7 @@ export default function RadarChart({ candidateId }: RadarChartProps) {
             {candidate.name}
           </p>
           <p className="text-xs text-muted-foreground">
-            Overall Score: {Math.round((radarData.skills + radarData.experience + radarData.leadership + radarData.culture + radarData.communication) / 5)}/100
+            Overall Score: {radarData.overall}/100
           </p>
         </div>
       </CardContent>

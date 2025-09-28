@@ -9,18 +9,44 @@ import SkillsHeatmap from '@/components/SkillsHeatmap';
 import ExperienceTimeline from '@/components/ExperienceTimeline';
 import { Button } from '@/components/ui/button';
 import { Download, Plus } from 'lucide-react';
+import { useQuery } from '@tanstack/react-query';
+import type { Candidate, CandidateScore, JobDescription } from '@shared/schema';
 
 export default function Dashboard() {
   const [currentAnalysisId, setCurrentAnalysisId] = useState<string | null>(null);
-  const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
+  const [selectedCandidate, setSelectedCandidate] = useState<{
+    candidate: Candidate;
+    scores?: CandidateScore;
+  } | null>(null);
+
+  // Fetch analysis data when analysis ID is available
+  const { data: analysisData } = useQuery({
+    queryKey: ['/api/analyse', currentAnalysisId],
+    enabled: !!currentAnalysisId,
+  });
 
   const handleAnalysisComplete = (analysisId: string) => {
     setCurrentAnalysisId(analysisId);
+    setSelectedCandidate(null); // Clear selection when starting new analysis
   };
 
   const handleCandidateSelect = (candidateId: string) => {
-    setSelectedCandidateId(candidateId);
+    // Find the candidate and their scores from analysis results
+    if (analysisData && typeof analysisData === 'object' && 'results' in analysisData) {
+      const result = (analysisData.results as any[]).find((r: any) => r.candidate?.id === candidateId);
+      if (result) {
+        setSelectedCandidate({
+          candidate: result.candidate,
+          scores: result.score
+        });
+      }
+    }
   };
+
+  // Extract job skills from analysis data for heatmap
+  const jobSkills = (analysisData && typeof analysisData === 'object' && 'jobDescription' in analysisData) 
+    ? (analysisData.jobDescription as any)?.requiredSkills || []
+    : [];
 
   return (
     <div className="flex h-screen bg-background">
@@ -76,11 +102,18 @@ export default function Dashboard() {
 
               {/* Analytics Panel */}
               <div className="space-y-6">
-                {selectedCandidateId && (
+                {selectedCandidate && (
                   <>
-                    <RadarChart candidateId={selectedCandidateId} />
-                    <SkillsHeatmap candidateId={selectedCandidateId} analysisId={currentAnalysisId} />
-                    <ExperienceTimeline candidateId={selectedCandidateId} />
+                    <RadarChart 
+                      candidate={selectedCandidate.candidate} 
+                      scores={selectedCandidate.scores} 
+                    />
+                    <SkillsHeatmap 
+                      candidate={selectedCandidate.candidate} 
+                      scores={selectedCandidate.scores}
+                      jobSkills={jobSkills}
+                    />
+                    <ExperienceTimeline candidate={selectedCandidate.candidate} />
                   </>
                 )}
               </div>

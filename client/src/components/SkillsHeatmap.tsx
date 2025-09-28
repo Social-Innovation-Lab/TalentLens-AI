@@ -1,72 +1,42 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { useQuery } from '@tanstack/react-query';
+import type { Candidate, CandidateScore } from '@shared/schema';
 
 interface SkillsHeatmapProps {
-  candidateId: string;
-  analysisId: string;
+  candidate: Candidate;
+  scores?: CandidateScore;
+  jobSkills?: string[];
 }
 
-export default function SkillsHeatmap({ candidateId, analysisId }: SkillsHeatmapProps) {
-  const { data: analysisData } = useQuery({
-    queryKey: ['/api/analyse', analysisId],
-  });
+export default function SkillsHeatmap({ candidate, scores, jobSkills }: SkillsHeatmapProps) {
 
-  const { data: candidate } = useQuery({
-    queryKey: ['/api/candidates', candidateId],
-  });
-
-  if (!analysisData?.results || !candidate) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Skills Match Heatmap</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="animate-pulse space-y-3">
-            {[...Array(5)].map((_, i) => (
-              <div key={i} className="flex items-center space-x-3">
-                <div className="w-20 h-4 bg-muted rounded"></div>
-                <div className="flex-1 h-2 bg-muted rounded"></div>
-                <div className="w-8 h-4 bg-muted rounded"></div>
-              </div>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  // Find the candidate's result
-  const candidateResult = analysisData.results.find((r: any) => r.candidate.id === candidateId);
+  // Create skill match data from real candidate skills and job requirements
+  const candidateSkills = candidate.skills || [];
+  const requiredSkills = jobSkills || [];
   
-  if (!candidateResult) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Skills Match Heatmap</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">No skills data available for this candidate.</p>
-        </CardContent>
-      </Card>
+  // Calculate skill matches
+  const skillsData = candidateSkills.slice(0, 8).map((skill) => {
+    const isRequired = requiredSkills.some(reqSkill => 
+      reqSkill.toLowerCase().includes(skill.toLowerCase()) || 
+      skill.toLowerCase().includes(reqSkill.toLowerCase())
     );
-  }
-
-  // Extract matched skills from evidence
-  const evidence = candidateResult.score.evidence || {};
-  const matchedSkills = evidence.matchedSkills || [];
-
-  // Create skill match data
-  const skillsData = matchedSkills.map((skillEvidence: string) => {
-    // Parse evidence format like "Required: React" or "Nice-to-have: Python"
-    const isRequired = skillEvidence.startsWith('Required:');
-    const skill = skillEvidence.replace(/^(Required|Nice-to-have):\s*/, '');
     
-    // Calculate match percentage based on type and position in list
-    const baseScore = isRequired ? 85 : 75;
-    const randomVariation = Math.random() * 20 - 10; // ±10% variation
-    const matchPercent = Math.max(60, Math.min(100, baseScore + randomVariation));
+    // Calculate match percentage based on evidence from scores
+    let matchPercent = 70; // Base score
+    
+    if (scores?.evidence) {
+      const evidence = scores.evidence as any;
+      const matchedSkills = evidence.matchedSkills || [];
+      const skillInEvidence = matchedSkills.some((evidenceSkill: string) => 
+        evidenceSkill.toLowerCase().includes(skill.toLowerCase())
+      );
+      
+      if (skillInEvidence) {
+        matchPercent = isRequired ? 88 : 82;
+      } else if (isRequired) {
+        matchPercent = 75;
+      }
+    }
     
     return {
       skill,
@@ -75,15 +45,12 @@ export default function SkillsHeatmap({ candidateId, analysisId }: SkillsHeatmap
     };
   });
 
-  // Add some common skills if we don't have enough data
-  if (skillsData.length < 5 && candidate.skills) {
-    const additionalSkills = candidate.skills.slice(0, 5 - skillsData.length).map((skill: string) => ({
-      skill,
-      percentage: Math.round(70 + Math.random() * 25), // 70-95%
-      isRequired: false,
-    }));
-    skillsData.push(...additionalSkills);
-  }
+  // Sort by match percentage and required status
+  skillsData.sort((a, b) => {
+    if (a.isRequired && !b.isRequired) return -1;
+    if (!a.isRequired && b.isRequired) return 1;
+    return b.percentage - a.percentage;
+  });
 
   const getSkillColor = (percentage: number, isRequired: boolean) => {
     if (percentage >= 90) return 'bg-chart-2';
