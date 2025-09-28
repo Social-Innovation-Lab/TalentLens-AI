@@ -17,8 +17,13 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, asc, and, sql, lt, inArray, or } from "drizzle-orm";
+import session from "express-session";
+import createMemoryStore from "memorystore";
 
 export interface IStorage {
+  // Authentication integration - blueprint:javascript_auth_all_persistance
+  sessionStore: any;
+  
   // User operations
   getUser(id: string): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -54,7 +59,17 @@ export interface IStorage {
   getExpiringData(): Promise<{ candidates: Candidate[]; jobDescriptions: JobDescription[] }>;
 }
 
+// Authentication integration - blueprint:javascript_auth_all_persistance
+const MemoryStore = createMemoryStore(session);
+
 export class DatabaseStorage implements IStorage {
+  sessionStore: any;
+
+  constructor() {
+    this.sessionStore = new MemoryStore({
+      checkPeriod: 86400000, // prune expired entries every 24h
+    });
+  }
   async getUser(id: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user || undefined;

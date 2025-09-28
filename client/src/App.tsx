@@ -10,16 +10,21 @@ import Candidates from "@/pages/candidates";
 import JobDescriptions from "@/pages/job-descriptions";
 import Analytics from "@/pages/analytics";
 import Exports from "@/pages/exports";
+// Authentication integration - blueprint:javascript_auth_all_persistance
+import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute } from "@/lib/protected-route";
+import AuthPage from "@/pages/auth-page";
 
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={Dashboard} />
-      <Route path="/upload-files" component={UploadFiles} />
-      <Route path="/candidates" component={Candidates} />
-      <Route path="/job-descriptions" component={JobDescriptions} />
-      <Route path="/analytics" component={Analytics} />
-      <Route path="/exports" component={Exports} />
+      <ProtectedRoute path="/" component={Dashboard} />
+      <ProtectedRoute path="/upload-files" component={UploadFiles} />
+      <ProtectedRoute path="/candidates" component={Candidates} />
+      <ProtectedRoute path="/job-descriptions" component={JobDescriptions} />
+      <ProtectedRoute path="/analytics" component={Analytics} />
+      <ProtectedRoute path="/exports" component={Exports} />
+      <Route path="/auth" component={AuthPage} />
       <Route component={NotFound} />
     </Switch>
   );
@@ -28,10 +33,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }

@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+// Authentication integration - blueprint:javascript_auth_all_persistance
+import { setupAuth } from "./auth";
 import { z } from "zod";
 import { 
   insertJobDescriptionSchema, 
@@ -47,6 +49,8 @@ const fileUploadSchema = z.object({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Authentication integration - blueprint:javascript_auth_all_persistance
+  setupAuth(app);
   
   // Health check
   app.get("/api/health", async (req, res) => {
@@ -60,7 +64,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "No files uploaded" });
       }
 
-      const userId = req.headers['user-id'] as string || 'anonymous'; // TODO: Implement proper auth
+      const userId = req.user?.id || 'anonymous'; // Authentication integration
       const uploadedCandidates = [];
 
       for (const file of req.files) {
@@ -153,7 +157,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ error: "No file uploaded" });
       }
 
-      const userId = req.headers['user-id'] as string || 'anonymous'; // TODO: Implement proper auth
+      const userId = req.user?.id || 'anonymous'; // Authentication integration
       const file = req.file;
 
       try {
