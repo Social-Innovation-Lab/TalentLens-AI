@@ -130,7 +130,7 @@ export default function AnalysisControls({ onAnalysisComplete }: AnalysisControl
                   <SelectValue placeholder="Select JD" />
                 </SelectTrigger>
                 <SelectContent>
-                  {jobDescriptions.map((jd: any) => (
+                  {Array.isArray(jobDescriptions) && jobDescriptions.map((jd: any) => (
                     <SelectItem key={jd.id} value={jd.id}>
                       {jd.title}
                     </SelectItem>
@@ -142,7 +142,7 @@ export default function AnalysisControls({ onAnalysisComplete }: AnalysisControl
             <div>
               <Label>Candidates ({selectedCandidateIds.length} selected)</Label>
               <div className="max-h-32 overflow-y-auto space-y-2 border rounded-md p-2">
-                {candidates.map((candidate: any) => (
+                {Array.isArray(candidates) && candidates.map((candidate: any) => (
                   <div key={candidate.id} className="flex items-center space-x-2">
                     <Checkbox
                       id={`candidate-${candidate.id}`}

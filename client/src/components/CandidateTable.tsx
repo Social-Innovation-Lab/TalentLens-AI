@@ -62,7 +62,7 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
     );
   }
 
-  const hasResults = analysisData && 'results' in analysisData && analysisData.results;
+  const hasResults = analysisData && typeof analysisData === 'object' && 'results' in analysisData && analysisData.results;
   if (!hasResults) {
     // Enhanced debugging for the issue
     console.log('No results found. Analysis data:', JSON.stringify(analysisData, null, 2));
@@ -77,7 +77,7 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
           <div className="text-center py-8">
             <p className="text-muted-foreground">
               No analysis results available. 
-              {analysisData ? ` Status: ${(analysisData && 'analysis' in analysisData) ? (analysisData.analysis as any)?.status || 'unknown' : 'unknown'}` : ' No data received.'}
+              {analysisData ? ` Status: ${(analysisData && typeof analysisData === 'object' && 'analysis' in analysisData) ? (analysisData.analysis as any)?.status || 'unknown' : 'unknown'}` : ' No data received.'}
             </p>
             {error && (
               <p className="text-red-500 text-sm mt-2">
@@ -90,7 +90,7 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
     );
   }
 
-  const { results } = analysisData;
+  const results = (analysisData as any).results as any[];
   const totalPages = Math.ceil(results.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
   const paginatedResults = results.slice(startIndex, startIndex + itemsPerPage);
