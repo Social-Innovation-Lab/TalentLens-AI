@@ -16,7 +16,7 @@ import {
   type InsertCandidateScore
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, asc, and, sql, lt, inArray } from "drizzle-orm";
+import { eq, desc, asc, and, sql, lt, inArray, or } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -127,10 +127,13 @@ export class DatabaseStorage implements IStorage {
 
   async getCandidatesByIds(ids: string[]): Promise<Candidate[]> {
     if (ids.length === 0) return [];
+    
+    // Use OR conditions for each ID since array handling is problematic
+    const conditions = ids.map(id => eq(candidates.id, id));
     return await db
       .select()
       .from(candidates)
-      .where(inArray(candidates.id, ids));
+      .where(or(...conditions));
   }
 
   async deleteCandidate(id: string): Promise<void> {
