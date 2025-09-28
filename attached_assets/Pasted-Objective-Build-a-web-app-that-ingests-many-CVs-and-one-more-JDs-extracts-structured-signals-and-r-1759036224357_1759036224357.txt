@@ -1,0 +1,181 @@
+Objective
+Build a web app that ingests many CVs and one/more JDs, extracts structured signals, and ranks candidates against requirements in minutes. Provide visual dashboards (radar charts, timelines, skill heatmaps) and export for ATS review. Enforce GDPR-like retention (auto-purge CVs after 30 days).
+🎯 Functional Requirements
+Bulk Upload
+Drag-and-drop multiple CVs (PDF/DOC/DOCX/TXT) and one or more JDs.
+OCR fallback for image-based PDFs.
+Extraction & Normalisation
+Parse candidate name, email, phone, education, experience blocks (company, role, start/end, responsibilities), skills, certifications, languages, leadership signals.
+Parse JD: title, required vs nice-to-have skills, core responsibilities, seniority band, location, keywords.
+Scoring & Ranking
+Hybrid scoring per candidate per JD:
+Rule-based coverage (exact/regex skill matches, years of experience vs requirement).
+Embedding similarity between CV summary/experience chunks and JD responsibilities.
+LLM signals (leadership indicators, scope/impact statements).
+Output a composite score [0–100] with transparent sub-scores and explanations.
+Visual Analytics
+Candidate radar (skills, experience, leadership, culture/values optional).
+Skill-match heatmap across candidates vs JD requirements.
+Experience timeline (role progression).
+Filters (min years, must-have skills, location, availability).
+Exports & Integrations
+Export shortlist as CSV/JSON; optional PDF report per candidate.
+Simple webhook to push results to ATS (placeholder API).
+Governance & Privacy
+No CV stored >30 days (scheduled purge).
+PII redaction in logs; masked analytics.
+Role-based access (Recruiter, Viewer).
+Configurable data residency note in footer.
+Performance & Cost
+Batch embeddings; cache per file hash.
+LLM only for value-add (leadership/ambiguity); fall back to heuristic scoring to cut cost.
+Evaluation
+Gold set with ~50 CVs + 3 JDs and expected ordering.
+Metrics: Top-k precision (P@5), Kendall-τ vs human rank, extraction F1, unit cost/report.
+🛠️ Recommended Stack (Replit-friendly)
+Backend: Python 3.11, FastAPI
+Frontend: React (Vite) + Chart.js or Plotly
+Parsing/OCR: pypdf, python-docx, textract, pytesseract (via tesseract-ocr), pdfminer.six (fallback)
+Embeddings: OpenAI text-embedding-3-small (cheap) or -large (quality)
+LLM (optional signals/explanations): GPT-4o
+Vector store: PGVector (Postgres) or FAISS (local) for Replit simplicity
+DB: Postgres (prod) / SQLite (dev)
+Auth: JWT (simple)
+Testing: pytest
+Job scheduling: APScheduler (purge after 30 days)
+Packaging: Poetry or requirements.txt
+🔩 Scoring Model (make this deterministic + explainable)
+For candidate c vs JD j:
+S_skill (0–100): weighted coverage of must-have (weight 2.0) and nice-to-have (weight 1.0). Partial credit using fuzzy match (≥0.85).
+S_exp (0–100): years in matching roles/technologies vs JD minimum; clamp using tanh curve to reduce over-credit.
+S_sem (0–100): embedding cosine similarity between top-k CV experience chunks and JD responsibilities summary (scale to [0,100]).
+S_lead (0–100): LLM-derived leadership/scope signal from quantified phrases (led, managed, budget $, team size, cross-functional, OKRs).
+S_bonus (±): location/availability/clearance fit.
+Composite:
+Score = 0.35*S_skill + 0.25*S_exp + 0.30*S_sem + 0.10*S_lead + S_bonus
+Return component scores + evidence (matched clauses, chunk IDs) for auditability.
+📂 GitHub-worthy Folder Structure
+talentlens/
+│
+├── app/
+│   ├── main.py                    # FastAPI app factory & routes mount
+│   ├── settings.py                # Env & config
+│   ├── deps.py                    # DI: db, vector, auth
+│   ├── routers/
+│   │   ├── upload.py              # file upload, OCR, parse queue
+│   │   ├── analyse.py             # run scoring for JD ↔ CV set
+│   │   ├── export.py              # CSV/JSON/PDF exports, ATS webhook
+│   │   └── auth.py                # login, JWT
+│   ├── services/
+│   │   ├── ocr.py                 # OCR fallback
+│   │   ├── parse_cv.py            # CV parsing & structuring
+│   │   ├── parse_jd.py            # JD parsing & structuring
+│   │   ├── embeddings.py          # create/retrieve embeddings, cache
+│   │   ├── vector_store.py        # PGVector/FAISS ops
+│   │   ├── scoring.py             # rule + semantic + leadership
+│   │   ├── llm_signals.py         # GPT-4o prompts (optional)
+│   │   ├── retention.py           # 30-day purge scheduler
+│   │   └── pii.py                 # PII masking/redaction
+│   ├── models/                    # Pydantic schemas
+│   │   ├── cv.py                  # Candidate, Experience, Education, Skill
+│   │   ├── jd.py                  # JD, Requirement, Weighting
+│   │   ├── scores.py              # sub-scores, composite, explanations
+│   │   └── auth.py
+│   ├── db/
+│   │   ├── schema.py              # SQLAlchemy models
+│   │   ├── init_pgvector.sql
+│   │   └── alembic/               # migrations
+│   └── utils/
+│       ├── text.py                # cleaning, chunking, n-grams
+│       └── lang.py                # language detect, transliteration
+│
+├── frontend/                      # React (Vite)
+│   ├── src/
+│   │   ├── App.tsx
+│   │   ├── components/
+│   │   │   ├── UploadZone.tsx
+│   │   │   ├── ResultsTable.tsx
+│   │   │   ├── RadarChart.tsx
+│   │   │   ├── Heatmap.tsx
+│   │   │   └── Timeline.tsx
+│   │   └── api.ts                 # Axios client
+│   └── index.html
+│
+├── eval/
+│   ├── gold/
+│   │   ├── jds/                   # curated JDs
+│   │   └── cvs/                   # curated CVs (sanitised)
+│   ├── expectations.jsonl         # target orderings, notes
+│   └── run_eval.py                # Kendall-τ, P@k, extraction F1, cost
+│
+├── scripts/
+│   ├── build_vectors.py           # (re)embed + index
+│   ├── demo_seed.py               # seed data for demo
+│   └── export_report.py           # PDF per candidate
+│
+├── tests/
+│   ├── test_parsing.py
+│   ├── test_scoring.py
+│   ├── test_embeddings.py
+│   └── test_eval_metrics.py
+│
+├── dashboard/                     # optional Streamlit ops dashboard
+│   └── ops.py                     # cost per CV, API calls, latency
+│
+├── .env.example
+├── README.md
+├── requirements.txt (or pyproject.toml)
+├── Dockerfile
+└── LICENSE
+🔐 .env Template
+OPENAI_API_KEY=sk-xxxx
+DATABASE_URL=postgresql://user:pass@host:5432/talentlens
+VECTOR_BACKEND=pgvector   # or faiss
+JWT_SECRET=change_me
+MAX_FILE_MB=15
+RETENTION_DAYS=30
+# Optional ATS/webhook
+ATS_WEBHOOK_URL=https://example-ats.local/webhook
+🧠 Key Prompts (LLM usage is optional but valuable)
+1) Leadership signal extraction
+“From the text below, extract evidence of leadership scope with numeric qualifiers (team size, budget, cross-functional initiatives, OKR ownership). Return JSON with leadership_score(0-1), evidence (verbatim snippets). If none, return 0.”
+2) JD responsibility synthesis
+“Summarise the job responsibilities into 3–5 bullets focusing on outcomes and required behaviours. Output 3-5 sentences max.”
+3) Explanation generation (post-score)
+“Given the sub-scores and matched evidence, write a 3-line explanation to justify the ranking. Do not invent facts.”
+Use temperature 0–0.2; keep outputs JSON where applicable.
+🔗 API Endpoints (FastAPI)
+POST /api/upload/cvs — upload multiple CVs; returns file_ids
+POST /api/upload/jd — upload JD; returns jd_id
+POST /api/analyse/run — body: {jd_id, file_ids[]} → runs parse + embed + score; returns ranked list with sub-scores & evidence
+GET /api/analyse/:run_id — fetch past results
+GET /api/export/csv?run_id= — shortlist export
+POST /api/export/pdf — per-candidate PDF
+POST /api/ats/push — send shortlist to ATS webhook
+POST /api/auth/login — get JWT
+POST /api/admin/purge — trigger retention job (also scheduled)
+🧪 Evaluation Harness
+Extraction F1: name, email, phone, skills, dates.
+Ranking quality: Kendall-τ vs human labels; P@5 and nDCG@10.
+Cost per CV: total tokens/£ per pipeline stage.
+Latency: p50/p95 per N CVs.
+Provide eval/run_eval.py that prints a summary table.
+💸 Cost Controls
+Prefer text-embedding-3-small.
+Batch embedding per CV chunk; cache by SHA256.
+Only call GPT-4o for leadership signal and final explanation; avoid LLM for plain matching.
+Allow “Heuristic-only mode” (no LLM) via feature flag.
+🔒 Privacy & Compliance
+Store file blobs encrypted or keep ephemeral in /tmp and only persist structured features + vectors.
+Auto-purge any file or PII beyond RETENTION_DAYS.
+Log only hashed identifiers; mask emails/phones in debug logs.
+Add a Data Processing Notice link in UI footer.
+🧭 Delivery Roadmap
+Sprint 0 (Setup)
+Repo, CI, black/ruff, pytest, basic auth, health checks.
+Sprint 1 (Core Ingest + Parse + Score)
+Upload, parsing, heuristic + embedding scoring, ranking API, CSV export, minimal React UI table.
+Sprint 2 (Visuals + LLM Signals)
+Radar, heatmap, timelines; GPT-4o leadership signals; explanations; evaluation harness.
+Sprint 3 (Ops + Governance)
+Retention scheduler, ops dashboard, ATS webhook, role-based access, gold-set tuning.
