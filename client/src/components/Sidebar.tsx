@@ -126,8 +126,8 @@ export default function Sidebar() {
               <User className="text-muted-foreground text-sm" />
             </div>
             <div className="flex-1">
-              <p className="text-sm font-medium text-foreground" data-testid="text-username">
-                {user?.username || 'Guest'}
+              <p className="text-sm font-medium text-foreground" data-testid="text-email">
+                {user?.email || 'Guest'}
               </p>
               <p className="text-xs text-muted-foreground capitalize">
                 {user?.role || 'Not logged in'}

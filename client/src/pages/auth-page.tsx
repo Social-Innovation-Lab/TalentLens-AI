@@ -13,12 +13,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
 const loginSchema = z.object({
-  username: z.string().min(1, 'Username is required'),
+  email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
 });
 
 const registerSchema = z.object({
-  username: z.string().min(3, 'Username must be at least 3 characters'),
+  email: z.string().email('Please enter a valid email address'),
   password: z.string().min(6, 'Password must be at least 6 characters'),
   role: z.enum(['recruiter', 'viewer']).default('recruiter'),
 });
@@ -32,12 +32,12 @@ export default function AuthPage() {
 
   const loginForm = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { username: '', password: '' }
+    defaultValues: { email: '', password: '' }
   });
 
   const registerForm = useForm<RegisterData>({
     resolver: zodResolver(registerSchema),
-    defaultValues: { username: '', password: '', role: 'recruiter' }
+    defaultValues: { email: '', password: '', role: 'recruiter' }
   });
 
   // Redirect if already logged in (after hook calls to avoid violating rules of hooks)
@@ -84,16 +84,17 @@ export default function AuthPage() {
                 <TabsContent value="login" className="space-y-4 mt-6">
                   <form onSubmit={loginForm.handleSubmit(onLogin)} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="login-username">Username</Label>
+                      <Label htmlFor="login-email">Email</Label>
                       <Input
-                        id="login-username"
-                        {...loginForm.register('username')}
-                        placeholder="Enter your username"
-                        data-testid="input-login-username"
+                        id="login-email"
+                        type="email"
+                        {...loginForm.register('email')}
+                        placeholder="Enter your email address"
+                        data-testid="input-login-email"
                       />
-                      {loginForm.formState.errors.username && (
+                      {loginForm.formState.errors.email && (
                         <p className="text-sm text-destructive">
-                          {loginForm.formState.errors.username.message}
+                          {loginForm.formState.errors.email.message}
                         </p>
                       )}
                     </div>
@@ -126,16 +127,17 @@ export default function AuthPage() {
                 <TabsContent value="register" className="space-y-4 mt-6">
                   <form onSubmit={registerForm.handleSubmit(onRegister)} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="register-username">Username</Label>
+                      <Label htmlFor="register-email">Email</Label>
                       <Input
-                        id="register-username"
-                        {...registerForm.register('username')}
-                        placeholder="Choose a username"
-                        data-testid="input-register-username"
+                        id="register-email"
+                        type="email"
+                        {...registerForm.register('email')}
+                        placeholder="Enter your email address"
+                        data-testid="input-register-email"
                       />
-                      {registerForm.formState.errors.username && (
+                      {registerForm.formState.errors.email && (
                         <p className="text-sm text-destructive">
-                          {registerForm.formState.errors.username.message}
+                          {registerForm.formState.errors.email.message}
                         </p>
                       )}
                     </div>
