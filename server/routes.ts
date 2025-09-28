@@ -275,20 +275,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get Analysis Results
+  // Route for getting list of analyses (backup for /api/analyses)
+  app.get("/api/analyse", async (req, res) => {
+    try {
+      const userId = req.headers['user-id'] as string || 'anonymous';
+      const analyses = await storage.getAnalyses(userId);
+      res.json(analyses);
+    } catch (error) {
+      console.error('Error fetching analyses:', error);
+      res.status(500).json({ error: 'Failed to fetch analyses' });
+    }
+  });
+
   app.get("/api/analyse/:analysisId", async (req, res) => {
     try {
       const { analysisId } = req.params;
       
       const analysis = await storage.getAnalysis(analysisId);
+      console.log(`[API] GET /api/analyse/${analysisId} - Analysis status: ${analysis?.status}, ID: ${analysis?.id}`);
+      
       if (!analysis) {
+        console.log(`[API] Analysis ${analysisId} not found`);
         return res.status(404).json({ error: "Analysis not found" });
       }
 
       if (analysis.status === 'completed') {
+        console.log(`[API] Analysis ${analysisId} is completed, fetching scores and candidates`);
         const scores = await storage.getCandidateScores(analysisId);
+        console.log(`[API] Found ${scores.length} candidate scores for analysis ${analysisId}`);
+        
         const candidates = await storage.getCandidatesByIds(
           scores.map(s => s.candidateId!)
         );
+        console.log(`[API] Found ${candidates.length} candidates for analysis ${analysisId}`);
+        
         const jd = await storage.getJobDescription(analysis.jdId!);
 
         // Merge candidate data with scores

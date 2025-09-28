@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Eye, Filter, ArrowUpDown } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
+import { queryClient } from '@/lib/queryClient';
 
 interface CandidateTableProps {
   analysisId: string;
@@ -15,14 +16,34 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const itemsPerPage = 10;
 
-  const { data: analysisData, isLoading } = useQuery({
+  const { data: analysisData, isLoading, error, refetch } = useQuery({
     queryKey: ['/api/analyse', analysisId],
+    staleTime: 0, // Always consider data stale for real-time updates
     refetchInterval: (data) => {
+      // Enhanced logging for debugging
+      console.log('Polling analysis:', analysisId, 'Status:', data?.analysis?.status, 'Results:', !!data?.results);
+      console.log('Full analysis data structure:', JSON.stringify(data, null, 2));
+      
+      if (data?.analysis?.status === 'completed') {
+        console.log('Analysis completed, stopping polling');
+        if (!data?.results) {
+          console.warn('Analysis completed but no results found - invalidating cache and refetching');
+          // Aggressively invalidate cache and refetch
+          queryClient.invalidateQueries({ queryKey: ['/api/analyse', analysisId] });
+          setTimeout(() => {
+            queryClient.refetchQueries({ queryKey: ['/api/analyse', analysisId] });
+          }, 500);
+        }
+        return false; // Stop polling when completed
+      }
+      
       return data?.analysis?.status === 'processing' ? 2000 : false;
     },
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 
-  if (isLoading || !analysisData?.results) {
+  if (isLoading) {
     return (
       <Card>
         <CardHeader>
@@ -33,6 +54,33 @@ export default function CandidateTable({ analysisId, onCandidateSelect }: Candid
             {[...Array(5)].map((_, i) => (
               <div key={i} className="h-16 bg-muted rounded"></div>
             ))}
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (!analysisData?.results) {
+    // Enhanced debugging for the issue
+    console.log('No results found. Analysis data:', JSON.stringify(analysisData, null, 2));
+    console.log('Error:', error);
+    
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle>Candidate Rankings</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="text-center py-8">
+            <p className="text-muted-foreground">
+              No analysis results available. 
+              {analysisData ? ` Status: ${analysisData.analysis?.status || 'unknown'}` : ' No data received.'}
+            </p>
+            {error && (
+              <p className="text-red-500 text-sm mt-2">
+                Error: {error.message}
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>

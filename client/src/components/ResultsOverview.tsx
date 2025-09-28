@@ -9,10 +9,13 @@ interface ResultsOverviewProps {
 export default function ResultsOverview({ analysisId }: ResultsOverviewProps) {
   const { data: analysisData } = useQuery({
     queryKey: ['/api/analyse', analysisId],
+    staleTime: 0, // Always consider data stale for real-time updates
     refetchInterval: (data) => {
       // Stop polling when analysis is complete
       return data?.analysis?.status === 'processing' ? 2000 : false;
     },
+    refetchOnMount: true,
+    refetchOnWindowFocus: true,
   });
 
   if (!analysisData?.results) {

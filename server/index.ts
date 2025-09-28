@@ -67,5 +67,34 @@ app.use((req, res, next) => {
     reusePort: true,
   }, () => {
     log(`serving on port ${port}`);
+    
+    // Recovery mechanism for stuck analyses on startup
+    setTimeout(async () => {
+      try {
+        const { DatabaseStorage } = await import('./storage');
+        const storage = new DatabaseStorage();
+        
+        // Find analyses stuck in processing for more than 5 minutes
+        const { sql } = await import('drizzle-orm');
+        const { analyses } = await import('../shared/schema');
+        const stuckAnalyses = await storage.db
+          .select()
+          .from(analyses)
+          .where(
+            sql`status = 'processing' AND created_at < NOW() - INTERVAL '5 minutes'`
+          );
+        
+        for (const analysis of stuckAnalyses) {
+          console.log(`Recovering stuck analysis: ${analysis.id}`);
+          await storage.updateAnalysisStatus(analysis.id!, 'failed');
+        }
+        
+        if (stuckAnalyses.length > 0) {
+          console.log(`Recovered ${stuckAnalyses.length} stuck analyses`);
+        }
+      } catch (error) {
+        console.error('Error during analysis recovery:', error);
+      }
+    }, 5000);
   });
 })();
