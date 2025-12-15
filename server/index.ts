@@ -71,13 +71,13 @@ app.use((req, res, next) => {
     // Recovery mechanism for stuck analyses on startup
     setTimeout(async () => {
       try {
-        const { DatabaseStorage } = await import('./storage');
-        const storage = new DatabaseStorage();
-        
-        // Find analyses stuck in processing for more than 5 minutes
+        const { db } = await import('./db');
         const { sql } = await import('drizzle-orm');
         const { analyses } = await import('../shared/schema');
-        const stuckAnalyses = await storage.db
+        const { storage } = await import('./storage');
+        
+        // Find analyses stuck in processing for more than 5 minutes
+        const stuckAnalyses = await db
           .select()
           .from(analyses)
           .where(

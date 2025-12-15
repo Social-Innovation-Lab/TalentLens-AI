@@ -3,16 +3,25 @@ import {
   Briefcase, 
   Download, 
   Home, 
-  Search, 
   Upload, 
   Users, 
   User,
   Plus,
-  LogOut
+  LogOut,
+  Sparkles
 } from 'lucide-react';
 import { Link, useLocation } from 'wouter';
 import { useAuth } from '@/hooks/use-auth';
 import { Button } from '@/components/ui/button';
+
+const navItems = [
+  { href: '/', icon: Home, label: 'Dashboard' },
+  { href: '/upload-files', icon: Upload, label: 'Upload Files' },
+  { href: '/candidates', icon: Users, label: 'Candidates' },
+  { href: '/job-descriptions', icon: Briefcase, label: 'Job Descriptions' },
+  { href: '/analytics', icon: BarChart3, label: 'Analytics' },
+  { href: '/exports', icon: Download, label: 'Exports' },
+];
 
 export default function Sidebar() {
   const [location] = useLocation();
@@ -21,115 +30,73 @@ export default function Sidebar() {
   const handleLogout = () => {
     logoutMutation.mutate();
   };
+
   return (
-    <div className="w-64 bg-card border-r border-border flex flex-col">
-      <div className="p-6 border-b border-border">
+    <div className="w-72 bg-card/50 glass border-r border-border/50 flex flex-col">
+      <div className="p-6">
         <div className="flex items-center space-x-3">
-          <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-            <Search className="text-primary-foreground text-sm" />
+          <div className="w-10 h-10 gradient-primary rounded-xl flex items-center justify-center shadow-glow">
+            <Sparkles className="text-white w-5 h-5" />
           </div>
-          <h1 className="text-xl font-semibold text-foreground">TalentLens</h1>
+          <div>
+            <h1 className="text-xl font-bold gradient-text">TalentLens</h1>
+            <p className="text-xs text-muted-foreground">AI Talent Platform</p>
+          </div>
         </div>
       </div>
       
-      <nav className="flex-1 p-4 space-y-2">
-        <Link 
-          href="/" 
-          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
-            location === '/' 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-          }`}
-          data-testid="link-dashboard"
-        >
-          <Home className="text-sm" />
-          <span className="font-medium">Dashboard</span>
-        </Link>
-        <Link 
-          href="/upload-files" 
-          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
-            location === '/upload-files' 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-          }`}
-          data-testid="link-upload"
-        >
-          <Upload className="text-sm" />
-          <span>Upload Files</span>
-        </Link>
-        <Link 
-          href="/candidates" 
-          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
-            location === '/candidates' 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-          }`}
-          data-testid="link-candidates"
-        >
-          <Users className="text-sm" />
-          <span>Candidates</span>
-        </Link>
-        <Link 
-          href="/job-descriptions" 
-          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
-            location === '/job-descriptions' 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-          }`}
-          data-testid="link-job-descriptions"
-        >
-          <Briefcase className="text-sm" />
-          <span>Job Descriptions</span>
-        </Link>
-        <Link 
-          href="/analytics" 
-          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
-            location === '/analytics' 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-          }`}
-          data-testid="link-analytics"
-        >
-          <BarChart3 className="text-sm" />
-          <span>Analytics</span>
-        </Link>
-        <Link 
-          href="/exports" 
-          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
-            location === '/exports' 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-          }`}
-          data-testid="link-exports"
-        >
-          <Download className="text-sm" />
-          <span>Exports</span>
-        </Link>
-        <Link 
-          href="/new-analysis" 
-          className={`flex items-center space-x-3 px-3 py-2 rounded-md transition-colors ${
-            location === '/new-analysis' 
-              ? 'bg-primary text-primary-foreground' 
-              : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-          }`}
-          data-testid="link-new-analysis"
-        >
-          <Plus className="text-sm" />
-          <span>New Analysis</span>
-        </Link>
+      <nav className="flex-1 px-4 space-y-1 stagger-children">
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          const isActive = location === item.href;
+          return (
+            <Link 
+              key={item.href}
+              href={item.href} 
+              className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 group ${
+                isActive 
+                  ? 'bg-primary text-primary-foreground shadow-lg shadow-primary/25' 
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+              }`}
+              data-testid={`link-${item.label.toLowerCase().replace(' ', '-')}`}
+            >
+              <Icon className={`w-5 h-5 transition-transform group-hover:scale-110 ${isActive ? '' : 'group-hover:text-primary'}`} />
+              <span className="font-medium">{item.label}</span>
+              {isActive && (
+                <div className="ml-auto w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              )}
+            </Link>
+          );
+        })}
+        
+        <div className="pt-4">
+          <Link 
+            href="/new-analysis" 
+            className={`flex items-center space-x-3 px-4 py-3 rounded-xl transition-all duration-200 ${
+              location === '/new-analysis' 
+                ? 'gradient-primary text-white shadow-lg shadow-primary/25' 
+                : 'border-2 border-dashed border-primary/30 text-primary hover:bg-primary/5 hover:border-primary'
+            }`}
+            data-testid="link-new-analysis"
+          >
+            <Plus className="w-5 h-5" />
+            <span className="font-semibold">New Analysis</span>
+          </Link>
+        </div>
       </nav>
       
-      <div className="p-4 border-t border-border">
-        <div className="flex items-center justify-between px-3 py-2">
+      <div className="p-4 m-4 rounded-xl bg-gradient-to-br from-primary/10 to-purple-500/10 border border-primary/20">
+        <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
-            <div className="w-8 h-8 bg-muted rounded-full flex items-center justify-center">
-              <User className="text-muted-foreground text-sm" />
+            <div className="w-10 h-10 gradient-primary rounded-full flex items-center justify-center">
+              <User className="text-white w-5 h-5" />
             </div>
-            <div className="flex-1">
-              <p className="text-sm font-medium text-foreground" data-testid="text-email">
+            <div className="flex-1 min-w-0">
+              <p className="text-sm font-semibold text-foreground truncate" data-testid="text-email">
                 {user?.email || 'Guest'}
               </p>
-              <p className="text-xs text-muted-foreground capitalize">
+              <p className="text-xs text-muted-foreground capitalize flex items-center">
+                <span className="w-1.5 h-1.5 rounded-full bg-green-500 mr-1.5 status-pulse" />
                 {user?.role || 'Not logged in'}
               </p>
             </div>
@@ -140,7 +107,7 @@ export default function Sidebar() {
               size="sm"
               onClick={handleLogout}
               disabled={logoutMutation.isPending}
-              className="h-8 w-8 p-0"
+              className="h-9 w-9 p-0 rounded-lg hover:bg-destructive/10 hover:text-destructive"
               data-testid="button-logout"
             >
               <LogOut className="h-4 w-4" />
