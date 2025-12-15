@@ -22,13 +22,6 @@ export function ProtectedRoute({
     );
   }
 
-  if (!user) {
-    return (
-      <Route path={path}>
-        <Redirect to="/auth" />
-      </Route>
-    );
-  }
-
+  // Login is optional - allow access without authentication
   return <Route path={path}><Component /></Route>;
 }
